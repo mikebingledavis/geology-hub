@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Organizations · Wyoming Geology Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="site.css">
+<script src="ticker.js" data-topic="geology" data-label="Geology news" data-accent="#e0a63a" defer></script></head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span style="background:var(--c-conf)"></span><span style="background:var(--c-museum)"></span><span style="background:var(--c-talk)"></span></span>Wyoming Geology Hub</a>
+    <nav class="topnav" aria-label="Site">
+      <a href="https://rockymountaingeologist.com/" class="rmg-back">← Rocky Mountain Geologists</a>
+      <a href="index.html">Home</a>
+      <a href="events.html">Events</a>
+      <a href="organizations.html" aria-current="page">Organizations</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Wyoming &amp; Rocky Mountain region</p>
+    <h1>Organizations</h1>
+    <p class="lede">Every society, agency, club and museum on the events calendar, with a link to its website. Wyoming groups first, then the region and the national societies.</p>
+  </header>
+
+  <section class="filters" aria-label="Find an organization">
+    <div class="filter-row">
+      <span class="filter-label">Search</span>
+      <input class="search" id="q" type="search" placeholder="Name, town, topic…" aria-label="Search organizations">
+    </div>
+    <div class="result-line"><span id="count"></span></div>
+  </section>
+
+  <div id="groups" style="display:grid;gap:36px"></div>
+
+  <footer class="site-foot">
+    <p>Links checked October 27, 2026. Clubs without a website can be reached through the Wyoming State Mineral &amp; Gem Society's club list.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+const WSMGS = "https://wsmgs.org/affiliated-clubs";
+const GROUPS = [
+  { name: "Wyoming: professional societies", orgs: [
+    { n:"Wyoming Geological Association (WGA)", u:"https://www.wyogeo.org", c:"Casper", d:"Professional geoscience society founded in 1943. Monthly luncheon talks, field conferences and the GeoWives group." },
+    { n:"SPE Wyoming Petroleum Section", u:"https://www.spe.org/section/010", c:"Casper", d:"Society of Petroleum Engineers section for Wyoming, founded 1950. Shares luncheons with WGA." },
+    { n:"SPE Powder River Basin Section", u:"https://www.spe.org/section/098", c:"Gillette", d:"Society of Petroleum Engineers section for the Powder River Basin." },
+    { n:"SPE University of Wyoming Student Chapter", u:"https://www.spe.org/en/chapter/5569/", c:"Laramie", d:"Student chapter of the Society of Petroleum Engineers." },
+    { n:"SME Central Wyoming Section", u:"https://community.smenet.org/communities/community-home?CommunityKey=14fe38f0-d6e8-4de0-bd80-331f380e5d4a", c:"Casper", d:"Local section of the Society for Mining, Metallurgy & Exploration." },
+    { n:"SME Southwest Wyoming Section", u:"https://community.smenet.org/communities/sectiongroups", c:"Rock Springs", d:"Local SME section that meets monthly. No section page; this links to SME's section directory." },
+    { n:"AIPG Wyoming Section", u:"https://aipg.org/page/SectionOfficersandWebsites", c:"Wyoming", d:"State section of the American Institute of Professional Geologists. AIPG currently lists no section officers." }
+  ]},
+  { name: "Wyoming: government & university", orgs: [
+    { n:"Wyoming State Geological Survey (WSGS)", u:"https://www.wsgs.wyo.gov", c:"Laramie", d:"State agency that maps and studies Wyoming's geology, energy, minerals, water and hazards." },
+    { n:"Wyoming Board of Professional Geologists", u:"https://wbpg.wyo.gov", c:"Cheyenne", d:"Licenses professional geologists in Wyoming." },
+    { n:"Wyoming Oil and Gas Conservation Commission", u:"https://wogcc.wyo.gov", c:"Casper", d:"Regulates oil and gas; keeps the state's well and field data." },
+    { n:"Wyoming Enhanced Oil Recovery Commission", u:"https://eorc.wy.gov", c:"Casper", d:"State commission working to extend field life and recover stranded oil. Holds public quarterly meetings." },
+    { n:"UW Department of Geology & Geophysics", u:"https://www.uwyo.edu/geolgeophys", c:"Laramie", d:"University of Wyoming geology and geophysics degrees, research and lecture series." },
+    { n:"UW School of Energy Resources", u:"https://www.uwyo.edu/ser", c:"Laramie", d:"UW energy education, research and industry outreach." },
+    { n:"UW Enhanced Oil Recovery Institute (EORI)", u:"https://eoriwyoming.org", c:"University of Wyoming", d:"State-funded institute helping Wyoming producers recover more oil. Runs the online EOR Insights series." },
+    { n:"UW Geological Museum", u:"https://www.uwyo.edu/geomuseum/", c:"Laramie", d:"Free public museum of fossils, minerals and dinosaurs." }
+  ]},
+  { name: "Wyoming: industry & water", orgs: [
+    { n:"Petroleum Association of Wyoming (PAW)", u:"https://pawyo.org", c:"Casper", d:"Trade association for Wyoming's oil and gas industry." },
+    { n:"Wyoming Mining Association", u:"https://www.wyomingmining.org", c:"Cheyenne", d:"Trade group for coal, bentonite, trona, uranium and rare-earth mining." },
+    { n:"Wyoming Water Association", u:"https://wyomingwater.org", c:"Cheyenne", d:"Promotes development and conservation of Wyoming's water resources." }
+  ]},
+  { name: "Wyoming: rock clubs", orgs: [
+    { n:"Wyoming State Mineral & Gem Society", u:"https://wsmgs.org", c:"Statewide", d:"Umbrella group for Wyoming's mineral and gem clubs; runs the state show." },
+    { n:"Cody 59ers Rock Club", u:"https://cody59ers.com", c:"Cody", d:"Rockhound club founded 1959 with field trips, speakers and lapidary." },
+    { n:"Riverton Mineral & Gem Society", u:"http://www.rivertonmgs.com", c:"Riverton", d:"Local mineral and gem club." },
+    { n:"Northeast Wyoming Rockhounds", u:"https://www.facebook.com/profile.php?id=61581618744615", c:"Gillette", d:"Local rockhound club; posts news on Facebook." },
+    { n:"Shoshone Rock Club", u:WSMGS, c:"Powell", d:"Local rockhound club. No website; contact through the state society." },
+    { n:"Cheyenne Mineral & Gem Society", u:WSMGS, c:"Cheyenne", d:"Local mineral and gem club. No website; contact through the state society." },
+    { n:"Natrona County Rockhounds", u:WSMGS, c:"Casper / Mills", d:"Local rockhound club with its own clubhouse. No website; contact through the state society." },
+    { n:"Converse County Rockhounds", u:WSMGS, c:"Douglas", d:"Local rockhound club. No website; contact through the state society." },
+    { n:"Sublette County Rockhounds", u:WSMGS, c:"Big Piney", d:"Local club that hosts an annual gem and mineral show. No website; contact through the state society." },
+    { n:"Rex Young Rock Club", u:WSMGS, c:"Torrington", d:"Local rockhound club. No website; contact through the state society." }
+  ]},
+  { name: "Wyoming: museums & fossil sites", orgs: [
+    { n:"Tate Geological Museum", u:"https://www.caspercollege.edu/tate-geological-museum/", c:"Casper", d:"Free Casper College museum with more than 6,000 fossil and mineral specimens." },
+    { n:"Wyoming Dinosaur Center", u:"http://www.wyodino.org/", c:"Thermopolis", d:"Dinosaur museum with active dig sites." },
+    { n:"Glenrock Paleontological Museum", u:"http://paleon.org/", c:"Glenrock", d:"Small paleontology museum offering public dinosaur digs." },
+    { n:"Bighorn Basin Dinosaur & Geoscience Museum", u:"https://www.bighornbasindinos.org/", c:"Greybull", d:"Formerly the Bighorn Basin Geoscience Center; building a new museum with the Greybull Museum." },
+    { n:"Western Wyoming Community College dinosaur exhibits", u:"https://www.westernwyoming.edu/campus-map/exhibits-on-campus/dinosaurs.php", c:"Rock Springs", d:"Free campus exhibits of life-size dinosaurs, regional fossils and rock slabs." },
+    { n:"Fossil Butte National Monument", u:"https://www.nps.gov/fobu/", c:"Kemmerer", d:"National Park Service site protecting fossils from Eocene Fossil Lake." }
+  ]},
+  { name: "Rocky Mountain region: Colorado", orgs: [
+    { n:"Rocky Mountain Association of Geologists (RMAG)", u:"https://www.rmag.org", c:"Denver", d:"Regional geoscience society with monthly luncheons, symposia and field trips." },
+    { n:"Denver Geophysical Society (DGS)", u:"https://denvergeo.org", c:"Denver", d:"Volunteer nonprofit promoting exploration geophysics." },
+    { n:"SEPM Rocky Mountain Section", u:"https://www.rms-sepm.org", c:"Denver", d:"Sedimentary geology group with hybrid luncheon lectures, field trips and core workshops." },
+    { n:"Colorado Scientific Society", u:"https://coloscisoc.org", c:"Golden", d:"Earth-science society founded in 1882; monthly meetings with Zoom." },
+    { n:"Western Interior Paleontological Society", u:"https://westernpaleo.org", c:"Denver", d:"Amateur and professional fossil enthusiasts; talks and workshops." },
+    { n:"Denver Region Exploration Geologists' Society (DREGS)", u:"https://www.canoncitygeologyclub.com/news--events-around-colorado.html", c:"Denver", d:"Mineral exploration geologists. No website found; this links to a regional events listing." },
+    { n:"Denver Mining Club", u:"https://www.denverminingclub.org", c:"Denver", d:"Mining club founded 1891 with weekly Monday lunch talks." },
+    { n:"Colorado Mining Association", u:"https://www.coloradomining.org", c:"Englewood", d:"Trade association for Colorado mining; hosts the Western Mining Summit." },
+    { n:"SME Colorado Section", u:"https://community.smenet.org/colorado/home", c:"Golden / Denver", d:"Colorado section of the Society for Mining, Metallurgy & Exploration." },
+    { n:"Geothermal Rising: Colorado group", u:"https://geothermal.org/colorado-regional-interest-group-rig", c:"Golden", d:"Colorado chapter of the national geothermal energy association." },
+    { n:"Colorado Mineral Society", u:"https://www.coloradomineralsociety.org", c:"Lakewood", d:"Mineral club meeting the first Friday, October–May." },
+    { n:"Friends of Mineralogy, Colorado Chapter", u:"http://friendsofmineralogycolorado.org", c:"Golden", d:"Mineral collectors and mineralogists; holds an annual symposium." },
+    { n:"Colorado Water Congress", u:"https://www.cowatercongress.org", c:"Denver", d:"Water policy organization; annual convention each January." },
+    { n:"Foundation for Natural Resources & Energy Law", u:"https://www.fnrel.org", c:"Westminster", d:"Short courses and institutes on mining, oil and gas, and water law." },
+    { n:"Jefferson County Fairgrounds", u:"https://www.jeffco.us/fairgrounds", c:"Golden", d:"County venue that hosts the Jeffco Mineral Show." }
+  ]},
+  { name: "Rocky Mountain region: Utah & Montana", orgs: [
+    { n:"Utah Mining Association", u:"https://utahmining.org", c:"Salt Lake City", d:"Trade group for Utah's mineral industries; hosts the Intermountain Critical Minerals Summit." },
+    { n:"University of Utah, Geology & Geophysics", u:"https://earth.utah.edu", c:"Salt Lake City", d:"Hosts the free Atkinson Distinguished Lecture Series." },
+    { n:"Montana State University, Earth Sciences", u:"https://www.montana.edu/earthsciences/", c:"Bozeman", d:"Earth science degrees, field camps and a weekly seminar." },
+    { n:"Montana Tech, Mine Waste Technology Program", u:"https://www.mtech.edu/mwtp/", c:"Butte", d:"Hosts the annual Mine Design, Operations & Closure Conference." }
+  ]},
+  { name: "National societies", orgs: [
+    { n:"American Association of Petroleum Geologists (AAPG)", u:"https://www.aapg.org", c:"National", d:"Petroleum and energy geoscience society. Free online Distinguished Lectures and Academy webinars; co-hosts IMAGE." },
+    { n:"AAPG Rocky Mountain Section (RMS-AAPG)", u:"https://aapgrms.org", c:"Regional", d:"AAPG's Rockies section. Holds an annual meeting each fall." },
+    { n:"Geological Society of America (GSA)", u:"https://www.geosociety.org", c:"Boulder, CO", d:"National geoscience society. GSA Connects annual meeting, section meetings and short courses." },
+    { n:"GSA Rocky Mountain Section", u:"https://www.geosociety.org/events/section-meetings/rocky-mountain", c:"Regional", d:"GSA's regional section. The 2027 meeting is May 8–11 in Rapid City, SD." },
+    { n:"American Institute of Professional Geologists (AIPG)", u:"https://aipg.org", c:"National", d:"Professional certification and ethics for geologists. 2027 national conference in Salt Lake City." },
+    { n:"Society for Mining, Metallurgy & Exploration (SME)", u:"https://www.smenet.org", c:"National", d:"Mining and minerals society. MINEXCHANGE 2027 is in Denver." },
+    { n:"Society of Petroleum Engineers (SPE)", u:"https://www.spe.org", c:"National", d:"Petroleum engineering society. ATCE 2027 is in Denver." },
+    { n:"Society of Exploration Geophysicists (SEG)", u:"https://seg.org", c:"National", d:"Applied geophysics society; co-hosts IMAGE with AAPG." }
+  ]}
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const host = u => u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
+const total = GROUPS.reduce((n, g) => n + g.orgs.length, 0);
+
+function render(q) {
+  let shown = 0;
+  const html = GROUPS.map(g => {
+    const orgs = g.orgs.filter(o => !q || q.split(/\s+/).every(w => (o.n + " " + o.c + " " + o.d + " " + g.name).toLowerCase().includes(w)));
+    shown += orgs.length;
+    if (!orgs.length) return "";
+    return '<section class="org-group"><h2>' + esc(g.name) + ' <span class="n">' + orgs.length + '</span></h2>' +
+      orgs.map(o =>
+        '<div class="org"><p class="org-name"><a href="' + esc(o.u) + '" target="_blank" rel="noopener">' + esc(o.n) + ' ↗</a></p>' +
+        '<span class="org-city">' + esc(o.c) + '</span>' +
+        '<p class="org-desc">' + esc(o.d) + '</p>' +
+        '<span class="org-link ev-where">' + esc(host(o.u)) + '</span></div>'
+      ).join("") + '</section>';
+  }).join("");
+  document.getElementById("groups").innerHTML = html || '<p class="empty">No organizations match that search.</p>';
+  document.getElementById("count").textContent = q ? "Showing " + shown + " of " + total + " organizations" : total + " organizations";
+}
+document.getElementById("q").addEventListener("input", e => render(e.target.value.trim().toLowerCase()));
+render("");
+})();
+</script>
+</body>
+</html>
