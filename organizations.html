@@ -69,7 +69,7 @@ const GROUPS = [
     { n:"UW Geological Museum", u:"https://www.uwyo.edu/geomuseum/", c:"Laramie", d:"Free public museum of fossils, minerals and dinosaurs." }
   ]},
   { name: "Wyoming: industry & water", orgs: [
-    { n:"Petroleum Association of Wyoming (PAW)", u:"https://pawyo.org", c:"Casper", d:"Trade association for Wyoming's oil and gas industry." },
+    { n:"Petroleum Association of Wyoming (PAW)", u:"https://pawyo.org", x:{ u:"https://pawyo.org/issues/", t:"Where PAW stands: EOR & CCUS, public lands, flaring, taxes and more" }, c:"Casper", d:"Trade association for Wyoming's oil and gas industry." },
     { n:"Wyoming Mining Association", u:"https://www.wyomingmining.org", c:"Cheyenne", d:"Trade group for coal, bentonite, trona, uranium and rare-earth mining." },
     { n:"Wyoming Water Association", u:"https://wyomingwater.org", c:"Cheyenne", d:"Promotes development and conservation of Wyoming's water resources." }
   ]},
@@ -143,6 +143,7 @@ function render(q) {
         '<div class="org"><p class="org-name"><a href="' + esc(o.u) + '" target="_blank" rel="noopener">' + esc(o.n) + ' ↗</a></p>' +
         '<span class="org-city">' + esc(o.c) + '</span>' +
         '<p class="org-desc">' + esc(o.d) + '</p>' +
+        (o.x ? '<p class="org-desc org-more"><a href="' + esc(o.x.u) + '" target="_blank" rel="noopener">' + esc(o.x.t) + ' ↗</a></p>' : '') +
         '<span class="org-link ev-where">' + esc(host(o.u)) + '</span></div>'
       ).join("") + '</section>';
   }).join("");
